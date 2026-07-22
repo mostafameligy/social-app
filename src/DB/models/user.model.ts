@@ -7,7 +7,7 @@ import { GenderEnums, Hash, IUser, ProviderEnums, RoleEnums } from "../../common
 const userSchame = new mongoose.Schema<IUser>({
     fristName:{type:String },
     lastName:{type:String},
-    email:{type:String},
+    email:{type:String, unique :true},
     phone:{type:String},
     confrimEmail:{type:Boolean ,
         default:false

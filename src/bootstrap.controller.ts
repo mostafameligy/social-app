@@ -5,42 +5,15 @@ import { glopalHandelingError, redisServices } from "./common";
 import { env } from "./config";
 import { dbConnection } from "./DB";
 import cors from "cors";
-import { GraphQLObjectType, GraphQLSchema, GraphQLString } from "graphql";
-import { createHandler } from "graphql-http/lib/use/express";
-
+import {Server} from "socket.io"
 export const bootstrap = async () => {
   const app: Express = express();
   app.use(cors(), express.json());
 
+
+
   await dbConnection();
   await redisServices.connect();
-
-
-  const schema = new GraphQLSchema({
-    query:new GraphQLObjectType({
-      name:"schameQuary",
-      description:"learn quary",
-      fields:{
-        sayhello :{
-          type:GraphQLString,
-          description:"say hello",
-          resolve:()=>{
-            return "hello frist graplql frist session"
-          }
-        },
-        sendEmail:{
-          type:GraphQLString,
-          resolve:()=>{
-            return"mostafa@gmail.com"
-          }
-        }
-          
-      }
-
-    })
-  })
-
-  app.all("/graphql" , createHandler({schema}));
   app.get("/" , (req:Request , res:Response , next:NextFunction)=>{
     res.status(200).json({message:"loading...."});
   })
@@ -51,7 +24,65 @@ export const bootstrap = async () => {
   app.use("/upload", express.static("upload"));
   app.use(glopalHandelingError);
 
-  app.listen(env.port, () => {
+  const httpServer = app.listen(env.port, () => {
     console.log(`server is running in port ${env.port}`);
   });
+  const io = new Server(httpServer);
+  io.on("connection" , (socket)=>{
+    console.log(socket.id," : socket io is connection sucessfully");
+
+    socket.on("message" , (data , callback)=>{
+      console.log(data);
+      socket.emit("messageResponse" ,"test backend")
+      callback("test from backend callback")
+    }) 
+  })
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  // const schema = new GraphQLSchema({
+  //   query: new GraphQLObjectType({
+  //     name:'rootQuary',
+  //     description:"this is made to understand schame",
+  //     fields:{
+  //       sayHi:{
+  //         type:GraphQLString,
+  //         description:"hello this is say hello Quary",
+  //         resolve:():string=>{
+  //           return "say hi Quary"
+  //         }
+  //       },
+  //       test2:{
+  //         type: new GraphQLObjectType({
+  //           name:"testReturnObject",
+  //           description:"test2",
+  //           fields:{
+  //             message:{type:GraphQLString}
+  //           }
+  //         }),
+  //         description:"test2 desc",
+  //         resolve:()=>{
+  //           return {message:"Hello New User"}
+  //         }
+      
+  //       }
+  //     }
+  //   })
+  // })
+
+  // app.all("/graphQl" , createHandler({schema}))
+

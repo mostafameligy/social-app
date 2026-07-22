@@ -19,5 +19,4 @@ router.get("/getUserById/:id",authMiddleWare.auth ,async(req:Request , res:Respo
     new SucessResponse().message({res,message:"sucess" , data:reslut});
 })
 
-
 export default router
